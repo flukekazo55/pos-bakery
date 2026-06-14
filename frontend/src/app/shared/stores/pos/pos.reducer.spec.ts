@@ -4,10 +4,10 @@ import { initialState, posReducer } from './pos.reducer';
 
 const product: Product = {
   id: 'p1',
-  categoryId: 'cake',
-  name: 'เค้กส้มยูซุ',
-  nameEn: 'Yuzu Cake',
-  price: 85,
+  categoryId: 'classic',
+  name: 'เปี๊ยะถั่วเขียว',
+  nameEn: 'Mung Bean Pia',
+  price: 45,
   tint: 0,
   soldOut: false,
 };

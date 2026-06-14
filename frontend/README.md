@@ -33,6 +33,6 @@ API_URL=https://your-backend-project.vercel.app
 Vercel uses `vercel.json` to build Angular and rewrite client-side routes to
 `index.html`.
 
-Presentation product photography is stored under
+Presentation photography for the khanom pia catalog is stored under
 `public/assets/products/`. The generated contact sheet is retained there as a
 source reference.

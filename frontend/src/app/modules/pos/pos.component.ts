@@ -46,7 +46,7 @@ export class PosComponent implements OnInit {
   showProductForm = false;
   newProductName = '';
   newProductNameEn = '';
-  newProductCategory = 'cake';
+  newProductCategory = 'classic';
   newProductPrice = '';
 
   ngOnInit(): void {

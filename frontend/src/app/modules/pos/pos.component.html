@@ -84,7 +84,7 @@
                   >
                     <span class="product-image" [class]="'product-image tint-' + product.tint">
                       <img *ngIf="product.imageUrl; else productPlaceholder" [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
-                      <ng-template #productPlaceholder><i class="bi bi-cake2"></i></ng-template>
+                      <ng-template #productPlaceholder><i class="bi bi-circle"></i></ng-template>
                       <b *ngIf="product.badge">{{ product.badge }}</b>
                       <em *ngIf="quantityInCart(vm.cart, product.id) as qty">{{ qty }}</em>
                       <strong *ngIf="product.soldOut">หมด</strong>

@@ -29,11 +29,11 @@ func TestCreateOrderUsesCatalogPrice(t *testing.T) {
 	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
 		t.Fatal(err)
 	}
-	if response.Data == nil || response.Data.Total != 170 {
-		t.Fatalf("expected server-calculated total 170, got %#v", response.Data)
+	if response.Data == nil || response.Data.Total != 90 {
+		t.Fatalf("expected server-calculated total 90, got %#v", response.Data)
 	}
-	if response.Data.Payment.Change != 30 {
-		t.Fatalf("expected server-calculated change 30, got %d", response.Data.Payment.Change)
+	if response.Data.Payment.Change != 110 {
+		t.Fatalf("expected server-calculated change 110, got %d", response.Data.Payment.Change)
 	}
 }
 
@@ -51,7 +51,7 @@ func TestLoginRejectsInvalidPIN(t *testing.T) {
 
 func TestCreateProduct(t *testing.T) {
 	handler := testHandler(t)
-	body := `{"id":"","categoryId":"cake","name":"เค้กใหม่","nameEn":"New Cake","price":80,"tint":1,"soldOut":false}`
+	body := `{"id":"","categoryId":"classic","name":"เปี๊ยะใหม่","nameEn":"New Pia","price":80,"tint":1,"soldOut":false}`
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/products", bytes.NewBufferString(body))
 	recorder := httptest.NewRecorder()
 

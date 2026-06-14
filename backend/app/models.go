@@ -74,8 +74,9 @@ type LoginRequest struct {
 }
 
 type persistedData struct {
-	Categories []Category `json:"categories"`
-	Products   []Product  `json:"products"`
-	Orders     []Order    `json:"orders"`
-	NextID     int        `json:"nextId"`
+	CatalogVersion int        `json:"catalogVersion"`
+	Categories     []Category `json:"categories"`
+	Products       []Product  `json:"products"`
+	Orders         []Order    `json:"orders"`
+	NextID         int        `json:"nextId"`
 }

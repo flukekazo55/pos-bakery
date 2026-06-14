@@ -18,6 +18,8 @@ var (
 	errAlreadyVoided = errors.New("order is already voided")
 )
 
+const currentCatalogVersion = 2
+
 type Store struct {
 	mu       sync.RWMutex
 	filePath string
@@ -204,10 +206,20 @@ func (s *Store) load() error {
 	if s.data.NextID == 0 {
 		s.data.NextID = 1043
 	}
+	if s.data.CatalogVersion < currentCatalogVersion {
+		s.data.Categories, s.data.Products = khanomPiaCatalog()
+		s.data.CatalogVersion = currentCatalogVersion
+		return s.persistLocked()
+	}
+	changed := false
 	for index := range s.data.Products {
 		if s.data.Products[index].ImageURL == "" {
 			s.data.Products[index].ImageURL = productImageURL(s.data.Products[index].ID)
+			changed = true
 		}
+	}
+	if changed {
+		return s.persistLocked()
 	}
 	return nil
 }
@@ -227,33 +239,11 @@ func (s *Store) persistLocked() error {
 }
 
 func seedData() persistedData {
+	categories, products := khanomPiaCatalog()
 	return persistedData{
-		Categories: []Category{
-			{ID: "all", Label: "ทั้งหมด", LabelEn: "All"},
-			{ID: "cake", Label: "เค้ก", LabelEn: "Cakes"},
-			{ID: "pastry", Label: "เพสตรี้", LabelEn: "Pastry"},
-			{ID: "cookie", Label: "คุกกี้", LabelEn: "Cookies"},
-			{ID: "bread", Label: "ขนมปัง", LabelEn: "Bread"},
-			{ID: "drink", Label: "เครื่องดื่ม", LabelEn: "Drinks"},
-		},
-		Products: []Product{
-			{ID: "p1", CategoryID: "cake", Name: "เค้กส้มยูซุ", NameEn: "Yuzu Cake", Price: 85, Badge: "ขายดี", ImageURL: productImageURL("p1"), Tint: 0},
-			{ID: "p2", CategoryID: "cake", Name: "ช็อกโกแลตลาวา", NameEn: "Chocolate Lava", Price: 95, ImageURL: productImageURL("p2"), Tint: 1},
-			{ID: "p3", CategoryID: "cake", Name: "ชีสเค้กญี่ปุ่น", NameEn: "Japanese Cheesecake", Price: 75, ImageURL: productImageURL("p3"), Tint: 2},
-			{ID: "p4", CategoryID: "cake", Name: "เรดเวลเวท", NameEn: "Red Velvet", Price: 90, ImageURL: productImageURL("p4"), Tint: 0},
-			{ID: "p5", CategoryID: "pastry", Name: "ครัวซองต์เนย", NameEn: "Butter Croissant", Price: 55, Badge: "ใหม่", ImageURL: productImageURL("p5"), Tint: 1},
-			{ID: "p6", CategoryID: "pastry", Name: "แพนโอช็อกโกแลต", NameEn: "Pain au Chocolat", Price: 60, ImageURL: productImageURL("p6"), Tint: 1},
-			{ID: "p7", CategoryID: "pastry", Name: "เดนิชบลูเบอร์รี", NameEn: "Blueberry Danish", Price: 58, ImageURL: productImageURL("p7"), Tint: 3},
-			{ID: "p8", CategoryID: "pastry", Name: "อบเชยโรล", NameEn: "Cinnamon Roll", Price: 52, ImageURL: productImageURL("p8"), Tint: 1},
-			{ID: "p9", CategoryID: "cookie", Name: "คุกกี้ช็อกชิป", NameEn: "Choc Chip Cookie", Price: 35, ImageURL: productImageURL("p9"), Tint: 1},
-			{ID: "p10", CategoryID: "cookie", Name: "มาการองรวม", NameEn: "Macaron (mixed)", Price: 45, Badge: "ขายดี", ImageURL: productImageURL("p10"), Tint: 0},
-			{ID: "p11", CategoryID: "cookie", Name: "บราวนี่ฟัดจ์", NameEn: "Fudge Brownie", Price: 42, ImageURL: productImageURL("p11"), Tint: 1, SoldOut: true},
-			{ID: "p12", CategoryID: "cookie", Name: "ชอร์ตเบรด", NameEn: "Shortbread", Price: 30, ImageURL: productImageURL("p12"), Tint: 2},
-			{ID: "p13", CategoryID: "bread", Name: "ซาวร์โดว์", NameEn: "Sourdough Loaf", Price: 70, ImageURL: productImageURL("p13"), Tint: 1},
-			{ID: "p14", CategoryID: "bread", Name: "บริยอช", NameEn: "Brioche", Price: 48, ImageURL: productImageURL("p14"), Tint: 0},
-			{ID: "p15", CategoryID: "drink", Name: "อเมริกาโน่เย็น", NameEn: "Iced Americano", Price: 50, ImageURL: productImageURL("p15"), Tint: 2},
-			{ID: "p16", CategoryID: "drink", Name: "มัทฉะลาเต้", NameEn: "Matcha Latte", Price: 65, Badge: "ขายดี", ImageURL: productImageURL("p16"), Tint: 2},
-		},
+		CatalogVersion: currentCatalogVersion,
+		Categories:     categories,
+		Products:       products,
 		Orders: []Order{
 			seedOrder(1042, "14:31", 3, 245, "cash"),
 			seedOrder(1041, "14:08", 1, 95, "transfer"),
@@ -266,24 +256,53 @@ func seedData() persistedData {
 	}
 }
 
+func khanomPiaCatalog() ([]Category, []Product) {
+	categories := []Category{
+		{ID: "all", Label: "ทั้งหมด", LabelEn: "All"},
+		{ID: "classic", Label: "คลาสสิก", LabelEn: "Classic"},
+		{ID: "salted-egg", Label: "ไข่เค็ม", LabelEn: "Salted egg"},
+		{ID: "thai-flavour", Label: "รสไทย", LabelEn: "Thai flavours"},
+		{ID: "premium", Label: "พรีเมียม", LabelEn: "Premium"},
+	}
+	products := []Product{
+		{ID: "p1", CategoryID: "classic", Name: "เปี๊ยะถั่วเขียว", NameEn: "Mung Bean Pia", Price: 45, Badge: "ขายดี", ImageURL: productImageURL("p1"), Tint: 0},
+		{ID: "p2", CategoryID: "salted-egg", Name: "เปี๊ยะถั่วไข่เค็ม", NameEn: "Mung Bean Salted Egg", Price: 60, Badge: "ขายดี", ImageURL: productImageURL("p2"), Tint: 1},
+		{ID: "p3", CategoryID: "classic", Name: "เปี๊ยะงาดำ", NameEn: "Black Sesame Pia", Price: 50, ImageURL: productImageURL("p3"), Tint: 2},
+		{ID: "p4", CategoryID: "thai-flavour", Name: "เปี๊ยะเผือก", NameEn: "Taro Pia", Price: 50, ImageURL: productImageURL("p4"), Tint: 3},
+		{ID: "p5", CategoryID: "premium", Name: "เปี๊ยะทุเรียน", NameEn: "Durian Pia", Price: 70, Badge: "พรีเมียม", ImageURL: productImageURL("p5"), Tint: 1},
+		{ID: "p6", CategoryID: "classic", Name: "เปี๊ยะเม็ดบัว", NameEn: "Lotus Seed Pia", Price: 55, ImageURL: productImageURL("p6"), Tint: 1},
+		{ID: "p7", CategoryID: "classic", Name: "เปี๊ยะถั่วแดง", NameEn: "Red Bean Pia", Price: 50, ImageURL: productImageURL("p7"), Tint: 0},
+		{ID: "p8", CategoryID: "thai-flavour", Name: "เปี๊ยะใบเตย", NameEn: "Pandan Pia", Price: 50, ImageURL: productImageURL("p8"), Tint: 2},
+		{ID: "p9", CategoryID: "premium", Name: "เปี๊ยะธัญพืช", NameEn: "Mixed Nuts Pia", Price: 65, ImageURL: productImageURL("p9"), Tint: 1},
+		{ID: "p10", CategoryID: "premium", Name: "เปี๊ยะคัสตาร์ด", NameEn: "Custard Pia", Price: 55, Badge: "ใหม่", ImageURL: productImageURL("p10"), Tint: 0},
+		{ID: "p11", CategoryID: "thai-flavour", Name: "เปี๊ยะชาไทย", NameEn: "Thai Tea Pia", Price: 55, ImageURL: productImageURL("p11"), Tint: 1},
+		{ID: "p12", CategoryID: "thai-flavour", Name: "เปี๊ยะกาแฟ", NameEn: "Coffee Pia", Price: 55, ImageURL: productImageURL("p12"), Tint: 1},
+		{ID: "p13", CategoryID: "classic", Name: "เปี๊ยะจิ๋วถั่วเขียว", NameEn: "Mini Mung Bean Pia", Price: 40, ImageURL: productImageURL("p13"), Tint: 1},
+		{ID: "p14", CategoryID: "salted-egg", Name: "เปี๊ยะจิ๋วไข่เค็ม", NameEn: "Mini Salted Egg Pia", Price: 55, ImageURL: productImageURL("p14"), Tint: 0},
+		{ID: "p15", CategoryID: "thai-flavour", Name: "เปี๊ยะมันม่วง", NameEn: "Purple Sweet Potato Pia", Price: 55, Badge: "ใหม่", ImageURL: productImageURL("p15"), Tint: 2},
+		{ID: "p16", CategoryID: "thai-flavour", Name: "เปี๊ยะมะพร้าวอ่อน", NameEn: "Young Coconut Pia", Price: 60, Badge: "ขายดี", ImageURL: productImageURL("p16"), Tint: 2},
+	}
+	return categories, products
+}
+
 func productImageURL(id string) string {
 	images := map[string]string{
-		"p1":  "/assets/products/p1-yuzu-cake.jpg",
-		"p2":  "/assets/products/p2-chocolate-lava.jpg",
-		"p3":  "/assets/products/p3-japanese-cheesecake.jpg",
-		"p4":  "/assets/products/p4-red-velvet.jpg",
-		"p5":  "/assets/products/p5-butter-croissant.jpg",
-		"p6":  "/assets/products/p6-pain-au-chocolat.jpg",
-		"p7":  "/assets/products/p7-blueberry-danish.jpg",
-		"p8":  "/assets/products/p8-cinnamon-roll.jpg",
-		"p9":  "/assets/products/p9-choc-chip-cookie.jpg",
-		"p10": "/assets/products/p10-mixed-macarons.jpg",
-		"p11": "/assets/products/p11-fudge-brownie.jpg",
-		"p12": "/assets/products/p12-shortbread.jpg",
-		"p13": "/assets/products/p13-sourdough.jpg",
-		"p14": "/assets/products/p14-brioche.jpg",
-		"p15": "/assets/products/p15-iced-americano.jpg",
-		"p16": "/assets/products/p16-matcha-latte.jpg",
+		"p1":  "/assets/products/p1-mung-bean.jpg",
+		"p2":  "/assets/products/p2-mung-bean-salted-egg.jpg",
+		"p3":  "/assets/products/p3-black-sesame.jpg",
+		"p4":  "/assets/products/p4-taro.jpg",
+		"p5":  "/assets/products/p5-durian.jpg",
+		"p6":  "/assets/products/p6-lotus-seed.jpg",
+		"p7":  "/assets/products/p7-red-bean.jpg",
+		"p8":  "/assets/products/p8-pandan.jpg",
+		"p9":  "/assets/products/p9-mixed-nuts.jpg",
+		"p10": "/assets/products/p10-custard.jpg",
+		"p11": "/assets/products/p11-thai-tea.jpg",
+		"p12": "/assets/products/p12-coffee.jpg",
+		"p13": "/assets/products/p13-mini-mung-bean.jpg",
+		"p14": "/assets/products/p14-mini-salted-egg.jpg",
+		"p15": "/assets/products/p15-purple-sweet-potato.jpg",
+		"p16": "/assets/products/p16-young-coconut.jpg",
 	}
 	return images[id]
 }
