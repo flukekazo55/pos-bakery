@@ -1,0 +1,10 @@
+/* ==========================================================================
+   POS-Bakery — Webfonts
+   Bilingual Thai + Latin. Greenfield brand: these are Google Fonts selections
+   (no proprietary brand fonts existed). Swap freely.
+   - Trirong          : elegant Thai+Latin serif → display, prices, hero
+   - IBM Plex Sans Thai: modern Thai+Latin sans   → UI / body
+   - IBM Plex Mono     : monospace                → order ids, receipts, figures
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Trirong:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');

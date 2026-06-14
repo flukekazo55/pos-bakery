@@ -1,0 +1,4 @@
+backend/data/
+frontend/.angular/
+frontend/public/config.js
+**/.vercel/

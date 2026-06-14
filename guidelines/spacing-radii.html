@@ -1,0 +1,28 @@
+<!-- @dsCard group="Spacing" viewport="700x150" name="Radii" subtitle="Corner radius scale — xs to pill" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 22px 24px; background: var(--surface-card); font-family: var(--font-sans); }
+  .row { display: flex; gap: 16px; align-items: flex-end; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .box { width: 72px; height: 56px; background: var(--brand-subtle); border: 1.5px solid var(--brand); }
+  .item b { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+  .item span { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+  .pill { width: 96px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="item"><div class="box" style="border-radius:var(--radius-xs)"></div><b>xs</b><span>6</span></div>
+    <div class="item"><div class="box" style="border-radius:var(--radius-sm)"></div><b>sm</b><span>8</span></div>
+    <div class="item"><div class="box" style="border-radius:var(--radius-md)"></div><b>md</b><span>12</span></div>
+    <div class="item"><div class="box" style="border-radius:var(--radius-lg)"></div><b>lg</b><span>16</span></div>
+    <div class="item"><div class="box" style="border-radius:var(--radius-xl)"></div><b>xl</b><span>22</span></div>
+    <div class="item"><div class="box" style="border-radius:var(--radius-2xl)"></div><b>2xl</b><span>28</span></div>
+    <div class="item"><div class="box pill" style="border-radius:var(--radius-pill)"></div><b>pill</b><span>999</span></div>
+  </div>
+</body>
+</html>

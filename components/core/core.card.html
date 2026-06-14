@@ -1,0 +1,76 @@
+<!-- @dsCard group="Components" viewport="700x440" name="Core — Buttons, Icons, Badges" subtitle="Action controls, icon set, status pills, avatars" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  body { margin: 0; padding: 22px 24px; background: var(--surface-canvas); font-family: var(--font-sans); }
+  .sec { margin-bottom: 20px; }
+  .sec h4 { font: var(--overline); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .iconwrap { display: flex; flex-wrap: wrap; gap: 14px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js"></script>
+  <script type="text/babel">
+    const { Button, IconButton, Badge, Avatar, Icon } = window.POSBakeryDesignSystem_63c9c4;
+    const names = ['cash','qr','card','wallet','bag','tag','trash','printer','search','plus','minus','percent','receipt','user','settings','clock','home','grid'];
+    function Demo() {
+      return (
+        <div>
+          <div className="sec">
+            <h4>Buttons</h4>
+            <div className="row">
+              <Button variant="primary">ชำระเงิน · Pay</Button>
+              <Button variant="secondary" iconLeft={<Icon name="printer" size={18} />}>พิมพ์</Button>
+              <Button variant="success" iconLeft={<Icon name="cash" size={18} />}>เงินสด</Button>
+              <Button variant="info" iconLeft={<Icon name="qr" size={18} />}>โอน/QR</Button>
+              <Button variant="ghost">ล้าง</Button>
+              <Button variant="danger" size="sm">ยกเลิกบิล</Button>
+              <Button variant="primary" loading>กำลังบันทึก</Button>
+            </div>
+          </div>
+          <div className="sec">
+            <h4>Icon buttons & sizes</h4>
+            <div className="row">
+              <IconButton name="plus" label="add" variant="solid" tone="brand" />
+              <IconButton name="minus" label="less" variant="outline" />
+              <IconButton name="trash" label="del" variant="soft" tone="danger" />
+              <IconButton name="settings" label="settings" />
+              <Button size="sm" variant="secondary">Small</Button>
+              <Button size="md" variant="secondary">Medium</Button>
+              <Button size="lg" variant="secondary">Large</Button>
+            </div>
+          </div>
+          <div className="sec">
+            <h4>Badges & avatars</h4>
+            <div className="row">
+              <Badge tone="brand">ขายดี</Badge>
+              <Badge tone="success" variant="solid">จ่ายแล้ว</Badge>
+              <Badge tone="warning">รอชำระ</Badge>
+              <Badge tone="danger" variant="solid">3</Badge>
+              <Badge tone="info">โอน</Badge>
+              <Avatar name="มะลิ ใจดี" size={36} />
+              <Avatar name="Nara K" size={36} />
+              <Avatar name="ขนม ดี" size={36} />
+            </div>
+          </div>
+          <div className="sec">
+            <h4>Icon set</h4>
+            <div className="iconwrap">
+              {names.map(n => <Icon key={n} name={n} size={22} />)}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

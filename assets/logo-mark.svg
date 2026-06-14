@@ -1,0 +1,7 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="POS-Bakery">
+  <rect width="64" height="64" rx="16" fill="#E0457B"></rect>
+  
+  <path d="M20 33c0-7.18 5.37-12 12-12s12 4.82 12 12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path>
+  <path d="M21 33h22l-2.4 9.2A3 3 0 0 1 37.7 44.5H26.3a3 3 0 0 1-2.9-2.3L21 33Z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"></path>
+  <circle cx="32" cy="18.5" r="2.6" fill="#FFFFFF"></circle>
+</svg>

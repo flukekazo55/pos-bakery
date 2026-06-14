@@ -1,0 +1,274 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <main class="login-screen" *ngIf="!vm.loggedIn; else workspace">
+    <section class="login-card">
+      <img src="/assets/logo-mark.svg" alt="POS Bakery" class="login-logo" />
+      <h1>POS<span>·</span>Bakery</h1>
+      <p>สวัสดี · ใส่ PIN เพื่อเข้าสู่ระบบ</p>
+
+      <div class="pin-dots" aria-label="PIN length">
+        <i *ngFor="let index of [0, 1, 2, 3]" [class.filled]="index < pin.length"></i>
+      </div>
+
+      <div class="keypad">
+        <button *ngFor="let digit of keypad" type="button" (click)="enterPin(digit)">
+          {{ digit }}
+        </button>
+        <button type="button" class="key-action" (click)="pin = ''">C</button>
+        <button type="button" (click)="enterPin('0')">0</button>
+        <button type="button" class="key-action" (click)="removePinDigit()">
+          <i class="bi bi-backspace"></i>
+        </button>
+      </div>
+
+      <button type="button" class="skip-link" (click)="submitLogin()">
+        ข้ามไปก่อน · skip demo <i class="bi bi-chevron-right"></i>
+      </button>
+      <p class="error-text" *ngIf="vm.error">{{ vm.error }}</p>
+    </section>
+  </main>
+
+  <ng-template #workspace>
+    <div class="app-shell">
+      <aside class="rail">
+        <img src="/assets/logo-mark.svg" alt="POS Bakery" />
+        <button type="button" [class.active]="vm.screen === 'pos' || vm.screen === 'payment'" (click)="navigate('pos')">
+          <i class="bi bi-grid"></i><span>ขายของ</span>
+        </button>
+        <button type="button" [class.active]="vm.screen === 'history'" (click)="navigate('history')">
+          <i class="bi bi-clock-history"></i><span>ประวัติ</span>
+        </button>
+        <button type="button" [class.active]="vm.screen === 'settings'" (click)="navigate('settings')">
+          <i class="bi bi-gear"></i><span>ตั้งค่า</span>
+        </button>
+        <span class="rail-spacer"></span>
+        <button type="button" class="avatar" title="ออกจากระบบ" (click)="store.dispatch(PosActions.logout())">
+          {{ vm.seller?.name?.slice(0, 1) ?? 'P' }}
+        </button>
+      </aside>
+
+      <section class="workspace" [ngSwitch]="vm.screen">
+        <ng-container *ngSwitchCase="'pos'">
+          <div class="pos-layout">
+            <section class="menu-column">
+              <header class="menu-header">
+                <label class="search-box">
+                  <i class="bi bi-search"></i>
+                  <input [(ngModel)]="search" placeholder="ค้นหาขนม · Search…" />
+                </label>
+                <button class="icon-button" type="button" (click)="store.dispatch(PosActions.toggleTheme())">
+                  <i class="bi" [ngClass]="vm.darkMode ? 'bi-sun' : 'bi-moon'"></i>
+                </button>
+              </header>
+
+              <nav class="category-row">
+                <button
+                  *ngFor="let category of vm.categories; trackBy: trackById"
+                  type="button"
+                  [class.active]="selectedCategory === category.id"
+                  (click)="selectedCategory = category.id"
+                >
+                  {{ category.label }}
+                  <span>{{ categoryCount(vm.products, category.id) }}</span>
+                </button>
+              </nav>
+
+              <div class="product-scroll">
+                <div class="product-grid">
+                  <button
+                    class="product-tile"
+                    *ngFor="let product of visibleProducts(vm.products, vm.showSoldOut); trackBy: trackById"
+                    type="button"
+                    [class.sold-out]="product.soldOut"
+                    [disabled]="product.soldOut"
+                    (click)="addProduct(product)"
+                  >
+                    <span class="product-image" [class]="'product-image tint-' + product.tint">
+                      <img *ngIf="product.imageUrl; else productPlaceholder" [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
+                      <ng-template #productPlaceholder><i class="bi bi-cake2"></i></ng-template>
+                      <b *ngIf="product.badge">{{ product.badge }}</b>
+                      <em *ngIf="quantityInCart(vm.cart, product.id) as qty">{{ qty }}</em>
+                      <strong *ngIf="product.soldOut">หมด</strong>
+                    </span>
+                    <span class="product-copy">
+                      <b>{{ product.name }}</b>
+                      <small>{{ product.nameEn }}</small>
+                      <mark>฿{{ product.price }}</mark>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <aside class="cart-panel">
+              <header>
+                <i class="bi bi-bag"></i>
+                <b>ตะกร้า</b>
+                <span class="badge" *ngIf="vm.count">{{ vm.count }}</span>
+                <button *ngIf="vm.cart.length" type="button" (click)="store.dispatch(PosActions.clearCart())">ล้าง</button>
+              </header>
+
+              <div class="cart-lines" [class.empty]="!vm.cart.length">
+                <div class="empty-cart" *ngIf="!vm.cart.length">
+                  <i class="bi bi-bag"></i>
+                  <p>ยังไม่มีรายการ<br />แตะที่ขนมเพื่อเพิ่มลงตะกร้า</p>
+                </div>
+                <article class="cart-line" *ngFor="let line of vm.cart; trackBy: trackById">
+                  <div>
+                    <b>{{ line.name }}</b>
+                    <small>฿{{ line.price }} / ชิ้น</small>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" (click)="updateQuantity(line.id, line.quantity - 1)">−</button>
+                    <span>{{ line.quantity }}</span>
+                    <button type="button" (click)="updateQuantity(line.id, line.quantity + 1)">+</button>
+                  </div>
+                  <strong>฿{{ line.price * line.quantity }}</strong>
+                  <button class="trash" type="button" (click)="removeLine(line.id)"><i class="bi bi-trash3"></i></button>
+                </article>
+              </div>
+
+              <footer class="cart-summary">
+                <div><span>รวมย่อย · Subtotal</span><b>฿{{ vm.total }}</b></div>
+                <div class="muted"><span>ส่วนลด · Discount</span><b>฿0</b></div>
+                <div class="grand-total"><span>ยอดสุทธิ · Total</span><b>฿{{ vm.total }}</b></div>
+                <button class="primary-button" type="button" [disabled]="!vm.total" (click)="navigate('payment')">
+                  <i class="bi bi-wallet2"></i> รับชำระเงิน · Charge ฿{{ vm.total }}
+                </button>
+              </footer>
+            </aside>
+          </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'payment'">
+          <div class="payment-screen">
+            <aside class="payment-summary">
+              <button class="back-link" type="button" (click)="navigate('pos')"><i class="bi bi-arrow-left"></i> กลับไปแก้ไข</button>
+              <small>ยอดที่ต้องชำระ</small>
+              <h2>฿{{ vm.total }}</h2>
+              <div class="payment-options">
+                <button type="button" [class.active]="paymentMethod === 'cash'" (click)="paymentMethod = 'cash'">
+                  <i class="bi bi-cash-stack"></i><span><b>เงินสด</b><small>Cash</small></span><i class="bi bi-check-circle-fill"></i>
+                </button>
+                <button type="button" [class.active]="paymentMethod === 'transfer'" (click)="paymentMethod = 'transfer'">
+                  <i class="bi bi-qr-code"></i><span><b>โอน / QR</b><small>PromptPay</small></span><i class="bi bi-check-circle-fill"></i>
+                </button>
+              </div>
+            </aside>
+
+            <section class="payment-entry" *ngIf="paymentMethod === 'cash'; else transfer">
+              <div class="cash-entry">
+                <div class="tendered-row"><span>รับเงินมา · Tendered</span><b>฿{{ tenderedAmount() }}</b></div>
+                <div class="change-row" [class.ready]="tenderedAmount() >= vm.total">
+                  <span>เงินทอน · Change</span>
+                  <b>฿{{ tenderedAmount() >= vm.total ? tenderedAmount() - vm.total : 0 }}</b>
+                </div>
+                <div class="quick-cash">
+                  <button *ngFor="let amount of quickCash(vm.total)" type="button" (click)="tendered = amount.toString()">฿{{ amount }}</button>
+                </div>
+                <div class="keypad payment-keypad">
+                  <button *ngFor="let digit of keypad" type="button" (click)="enterCash(digit)">{{ digit }}</button>
+                  <button type="button" class="key-action" (click)="tendered = ''">C</button>
+                  <button type="button" (click)="enterCash('0')">0</button>
+                  <button type="button" class="key-action" (click)="tendered = tendered.slice(0, -1)"><i class="bi bi-backspace"></i></button>
+                </div>
+                <button class="success-button" type="button" [disabled]="tenderedAmount() < vm.total || vm.saving" (click)="completeCash(vm.total)">
+                  <i class="bi bi-check-lg"></i> ยืนยันรับเงิน · Confirm
+                </button>
+              </div>
+            </section>
+
+            <ng-template #transfer>
+              <section class="payment-entry transfer-entry">
+                <div class="qr-card">
+                  <h3><i class="bi bi-qr-code"></i> สแกนเพื่อจ่าย · PromptPay</h3>
+                  <div class="qr-placeholder" aria-label="PromptPay QR placeholder">
+                    <i class="bi bi-qr-code"></i>
+                  </div>
+                  <b>฿{{ vm.total }}.00</b>
+                  <small>POS·Bakery · ขนมอบสดใหม่</small>
+                </div>
+                <button class="info-button" type="button" [disabled]="vm.saving" (click)="completeTransfer(vm.total)">
+                  <i class="bi bi-check-lg"></i> ลูกค้าโอนแล้ว · Mark as paid
+                </button>
+              </section>
+            </ng-template>
+          </div>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'history'">
+          <header class="topbar"><div><h2>ประวัติการขายวันนี้</h2><small>Today's sales</small></div></header>
+          <section class="page-content">
+            <div class="stats-grid">
+              <article><i class="bi bi-graph-up-arrow brand"></i><span>ยอดขายวันนี้ · Sales</span><b>฿{{ vm.stats.sales }}</b></article>
+              <article><i class="bi bi-receipt caramel"></i><span>จำนวนบิล · Orders</span><b>{{ vm.stats.orders }}</b></article>
+              <article><i class="bi bi-cash-stack success"></i><span>เงินสด · Cash</span><b>฿{{ vm.stats.cash }}</b></article>
+              <article><i class="bi bi-qr-code info"></i><span>โอน · Transfer</span><b>฿{{ vm.stats.transfer }}</b></article>
+            </div>
+            <div class="history-card">
+              <div class="history-head"><span>ออเดอร์</span><span>เวลา · จำนวน</span><span>ช่องทาง</span><span>ยอดรวม</span><span></span></div>
+              <div class="history-row" *ngFor="let order of vm.orders; trackBy: trackById" [class.voided]="order.voided">
+                <b>#{{ order.id }}</b>
+                <span><i class="bi bi-clock"></i> {{ order.time }} · {{ order.itemCount }} ชิ้น</span>
+                <span><em [class.transfer]="order.method === 'transfer'">{{ order.method === 'cash' ? 'เงินสด' : 'โอน/QR' }}</em></span>
+                <strong>฿{{ order.total }}</strong>
+                <button type="button" *ngIf="!order.voided" (click)="store.dispatch(PosActions.voidOrder({ orderId: order.id }))">ยกเลิกบิล</button>
+                <small *ngIf="order.voided">ยกเลิกแล้ว</small>
+              </div>
+            </div>
+          </section>
+        </ng-container>
+
+        <ng-container *ngSwitchCase="'settings'">
+          <header class="topbar"><div><h2>ตั้งค่า</h2><small>Settings</small></div></header>
+          <section class="page-content settings-grid">
+            <div class="settings-card appearance-card">
+              <h3>การแสดงผล · Appearance</h3>
+              <label><span>โหมดมืด · Dark mode</span><input type="checkbox" [checked]="vm.darkMode" (change)="store.dispatch(PosActions.toggleTheme())" /></label>
+              <label><span>แสดงสินค้าหมด · Show sold-out</span><input type="checkbox" [checked]="vm.showSoldOut" (change)="store.dispatch(PosActions.toggleSoldOutVisibility())" /></label>
+              <label><span>ภาษา · Language</span><small>ไทย / EN</small></label>
+            </div>
+            <div class="settings-card products-card">
+              <h3>
+                <span>สินค้าและราคา · Products & prices</span>
+                <button type="button" (click)="showProductForm = !showProductForm"><i class="bi bi-plus-lg"></i> เพิ่มสินค้า</button>
+              </h3>
+              <form class="new-product-form" *ngIf="showProductForm" (ngSubmit)="createProduct()">
+                <input name="newProductName" [(ngModel)]="newProductName" placeholder="ชื่อภาษาไทย" required />
+                <input name="newProductNameEn" [(ngModel)]="newProductNameEn" placeholder="English name" required />
+                <select name="newProductCategory" [(ngModel)]="newProductCategory">
+                  <option *ngFor="let category of vm.categories.slice(1)" [value]="category.id">{{ category.label }}</option>
+                </select>
+                <input name="newProductPrice" [(ngModel)]="newProductPrice" type="number" min="1" placeholder="ราคา" required />
+                <button type="submit" [disabled]="vm.saving">บันทึก</button>
+              </form>
+              <div class="product-setting" *ngFor="let product of vm.products; trackBy: trackById">
+                <span><b>{{ product.name }}</b><small>{{ product.nameEn }}</small></span>
+                <label><input #soldOut type="checkbox" [checked]="product.soldOut" /> หมด</label>
+                <label class="price-input">฿ <input #price type="number" min="1" [value]="product.price" /></label>
+                <button type="button" (click)="saveProduct(product, price.value, soldOut.checked)"><i class="bi bi-check-lg"></i> บันทึก</button>
+              </div>
+            </div>
+          </section>
+        </ng-container>
+      </section>
+    </div>
+
+    <div class="receipt-overlay" *ngIf="vm.savedOrder as order">
+      <article class="receipt-card">
+        <div class="receipt-title"><i class="bi bi-check-lg"></i><h2>บันทึกออเดอร์แล้ว</h2><p>Order saved · #{{ order.id }}</p></div>
+        <div class="receipt-lines">
+          <div *ngFor="let line of order.items"><span>{{ line.name }} <small>×{{ line.quantity }}</small></span><b>฿{{ line.price * line.quantity }}</b></div>
+        </div>
+        <div class="receipt-totals">
+          <div><span>ยอดสุทธิ · Total</span><b>฿{{ order.total }}</b></div>
+          <div><span>{{ order.method === 'cash' ? 'รับเงิน · Cash' : 'โอน · Transfer' }}</span><b>฿{{ order.payment.tendered }}</b></div>
+          <div class="change" *ngIf="order.method === 'cash'"><span>เงินทอน · Change</span><b>฿{{ order.payment.change }}</b></div>
+        </div>
+        <footer><button type="button" (click)="printReceipt()"><i class="bi bi-printer"></i> พิมพ์</button><button class="primary-button" type="button" (click)="store.dispatch(PosActions.startNewOrder())"><i class="bi bi-plus-lg"></i> ออเดอร์ใหม่</button></footer>
+      </article>
+    </div>
+
+    <div class="toast" *ngIf="vm.toast as toast"><i class="bi bi-check-circle-fill"></i><span><b>{{ toast.title }}</b><small>{{ toast.message }}</small></span><button type="button" (click)="store.dispatch(PosActions.dismissToast())">×</button></div>
+    <div class="api-error" *ngIf="vm.error && vm.loggedIn">{{ vm.error }}</div>
+  </ng-template>
+</ng-container>

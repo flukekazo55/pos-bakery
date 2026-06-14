@@ -1,0 +1,25 @@
+<!-- @dsCard group="Spacing" viewport="700x170" name="Elevation" subtitle="Soft warm-tinted shadow scale" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 26px 24px; background: var(--surface-sunken); font-family: var(--font-sans); }
+  .row { display: flex; gap: 26px; align-items: center; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .box { width: 96px; height: 64px; background: var(--surface-card); border-radius: var(--radius-md); }
+  .item b { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="item"><div class="box" style="box-shadow:var(--shadow-xs)"></div><b>xs</b></div>
+    <div class="item"><div class="box" style="box-shadow:var(--shadow-sm)"></div><b>sm</b></div>
+    <div class="item"><div class="box" style="box-shadow:var(--shadow-md)"></div><b>md</b></div>
+    <div class="item"><div class="box" style="box-shadow:var(--shadow-lg)"></div><b>lg</b></div>
+    <div class="item"><div class="box" style="box-shadow:var(--shadow-xl)"></div><b>xl</b></div>
+    <div class="item"><div class="box" style="box-shadow:var(--shadow-brand);background:var(--brand)"></div><b>brand</b></div>
+  </div>
+</body>
+</html>

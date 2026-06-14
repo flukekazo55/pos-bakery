@@ -1,0 +1,117 @@
+<!-- @dsCard group="POS App" viewport="1180x800" name="POS-Bakery — full app" subtitle="Login → menu → cart → payment → saved → history" -->
+<!-- @startingPoint section="POS" subtitle="Full bakery POS app — login, menu, cart, payment, history" viewport="1180x800" -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POS-Bakery</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  html, body { height: 100%; margin: 0; }
+  #app { height: 100vh; width: 100%; position: relative; overflow: hidden; background: var(--surface-canvas); display: flex; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js"></script>
+  <script src="data.js"></script>
+  <script type="text/babel" src="AppShell.jsx"></script>
+  <script type="text/babel" src="LoginScreen.jsx"></script>
+  <script type="text/babel" src="PosScreen.jsx"></script>
+  <script type="text/babel" src="PaymentScreen.jsx"></script>
+  <script type="text/babel" src="HistoryScreen.jsx"></script>
+  <script type="text/babel" src="ReceiptScreen.jsx"></script>
+  <script type="text/babel" src="SettingsScreen.jsx"></script>
+  <script type="text/babel">
+    const NS = window.POSBakeryDesignSystem_63c9c4;
+    const { Toast } = NS;
+
+    function App() {
+      const [loggedIn, setLoggedIn] = React.useState(false);
+      const [screen, setScreen] = React.useState('pos');
+      const [cart, setCart] = React.useState([]);
+      const [dark, setDark] = React.useState(false);
+      const [orders, setOrders] = React.useState(window.POS_DATA.history);
+      const [saved, setSaved] = React.useState(null);
+      const [toast, setToast] = React.useState(null);
+      const nextId = React.useRef(1043);
+
+      React.useEffect(() => {
+        document.getElementById('app').setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      }, [dark]);
+
+      const total = cart.reduce((s, l) => s + l.price * l.qty, 0);
+
+      const addToCart = (p) => setCart((c) => {
+        const f = c.find((l) => l.id === p.id);
+        if (f) return c.map((l) => l.id === p.id ? { ...l, qty: l.qty + 1 } : l);
+        return [...c, { id: p.id, name: p.name, nameEn: p.nameEn, price: p.price, qty: 1 }];
+      });
+      const setQty = (id, n) => setCart((c) => c.map((l) => l.id === id ? { ...l, qty: n } : l));
+      const removeLine = (id) => setCart((c) => c.filter((l) => l.id !== id));
+      const clear = () => setCart([]);
+
+      const completePayment = (payment) => {
+        const id = nextId.current++;
+        const count = cart.reduce((s, l) => s + l.qty, 0);
+        setOrders((o) => [{ id, time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }), items: count, total, method: payment.method }, ...o]);
+        setSaved({ id, items: cart, total, payment });
+      };
+      const newOrder = () => {
+        const id = saved.id, total = saved.total;
+        setSaved(null); setCart([]); setScreen('pos');
+        setToast({ tone: 'success', title: 'บันทึกออเดอร์แล้ว', message: `ออเดอร์ #${id} · ฿${total}` });
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      const flow = (next) => setScreen(next);
+
+      if (!loggedIn) return <window.LoginScreen onLogin={() => { setLoggedIn(true); setScreen('pos'); }} />;
+
+      let content;
+      if (screen === 'payment') {
+        content = <window.PaymentScreen total={total} onBack={() => setScreen('pos')} onComplete={completePayment} />;
+      } else if (screen === 'history') {
+        content = (
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <window.TopBar title="ประวัติการขายวันนี้" subtitle="Today's sales" />
+            <window.HistoryScreen orders={orders} />
+          </div>
+        );
+      } else if (screen === 'settings') {
+        content = (
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <window.TopBar title="ตั้งค่า" subtitle="Settings" />
+            <window.SettingsScreen dark={dark} onToggleTheme={() => setDark((d) => !d)} />
+          </div>
+        );
+      } else {
+        content = <window.PosScreen cart={cart} onAdd={addToCart} onQty={setQty} onRemove={removeLine} onClear={clear}
+          onCheckout={() => total > 0 && setScreen('payment')} dark={dark} onToggleTheme={() => setDark((d) => !d)} />;
+      }
+
+      return (
+        <React.Fragment>
+          <window.Rail active={screen === 'payment' ? 'pos' : screen} onNav={flow} onLogout={() => { setLoggedIn(false); setCart([]); }} />
+          {content}
+          {saved && <window.ReceiptScreen order={saved} onNew={newOrder} />}
+          {toast && (
+            <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 60 }}>
+              <Toast tone={toast.tone} title={toast.title} message={toast.message} onClose={() => setToast(null)} />
+            </div>
+          )}
+        </React.Fragment>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+  </script>
+</body>
+</html>

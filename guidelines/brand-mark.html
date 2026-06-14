@@ -1,0 +1,29 @@
+<!-- @dsCard group="Brand" viewport="700x150" name="Mark on backgrounds" subtitle="Clear-space & placement on light, dark, brand" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 20px 24px; background: var(--surface-card); font-family: var(--font-sans); display: flex; gap: 16px; }
+  .tile { flex: 1; height: 110px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .tile img { width: 44px; height: 44px; }
+  .tile .nm { font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  .on-light { background: var(--surface-sunken); border: 1px solid var(--border-default); }
+  .on-light .nm { color: var(--text-primary); }
+  .on-dark { background: var(--neutral-900); }
+  .on-dark .nm { color: #fff; }
+  .on-brand { background: var(--brand); }
+  .on-brand .nm { color: #fff; }
+  .mk { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+  <div class="tile on-light"><img src="../assets/logo-mark.svg" alt=""><span class="nm">POS·Bakery</span></div>
+  <div class="tile on-dark"><img src="../assets/logo-mark.svg" alt=""><span class="nm">POS·Bakery</span></div>
+  <div class="tile on-brand">
+    <span class="mk" style="background:#fff"><img src="../assets/logo-mark.svg" alt="" style="width:30px;height:30px"></span>
+    <span class="nm">POS·Bakery</span>
+  </div>
+</body>
+</html>

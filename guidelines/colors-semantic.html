@@ -1,0 +1,24 @@
+<!-- @dsCard group="Colors" viewport="700x150" name="Semantic intents" subtitle="Success, warning, danger, info — with subtle tints" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 20px; background: var(--surface-canvas); font-family: var(--font-sans); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cell { border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .solid { height: 56px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 13px; }
+  .tint { height: 30px; display: flex; align-items: center; padding: 0 12px; font-size: 11px; font-weight: 500; }
+  .hex { font-family: var(--font-mono); font-size: 10px; opacity: 0.85; margin-left: 6px; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="cell"><div class="solid" style="background:var(--success)">Success<span class="hex">#2E9E6B</span></div><div class="tint" style="background:var(--success-subtle);color:var(--success-hover)">เงินสด · paid</div></div>
+    <div class="cell"><div class="solid" style="background:var(--warning)">Warning<span class="hex">#DE9026</span></div><div class="tint" style="background:var(--warning-subtle);color:var(--warning-hover)">รอดำเนินการ</div></div>
+    <div class="cell"><div class="solid" style="background:var(--danger)">Danger<span class="hex">#D84B3E</span></div><div class="tint" style="background:var(--danger-subtle);color:var(--danger-hover)">ยกเลิกบิล · void</div></div>
+    <div class="cell"><div class="solid" style="background:var(--info)">Info<span class="hex">#3B7FC4</span></div><div class="tint" style="background:var(--info-subtle);color:var(--info-hover)">โอน / QR</div></div>
+  </div>
+</body>
+</html>

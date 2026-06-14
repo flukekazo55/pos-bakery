@@ -1,0 +1,49 @@
+<!-- @dsCard group="Components" viewport="700x300" name="Forms — Input, Stepper, Switch" subtitle="Text fields, quantity stepper, toggles" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  body { margin: 0; padding: 22px 24px; background: var(--surface-canvas); font-family: var(--font-sans); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; align-items: start; }
+  .sec h4 { font: var(--overline); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin: 0 0 10px; }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js"></script>
+  <script type="text/babel">
+    const { Input, QuantityStepper, Switch, Icon } = window.POSBakeryDesignSystem_63c9c4;
+    function Demo() {
+      const [q, setQ] = React.useState(2);
+      const [cash, setCash] = React.useState('500');
+      const [dark, setDark] = React.useState(true);
+      const [sold, setSold] = React.useState(false);
+      return (
+        <div className="grid">
+          <div className="sec col">
+            <h4>Text fields</h4>
+            <Input label="ค้นหาขนม · Search" placeholder="พิมพ์ชื่อขนม…" prefix={<Icon name="search" size={18} />} />
+            <Input label="รับเงิน · Tendered" value={cash} onChange={e=>setCash(e.target.value)} prefix="฿" size="lg" inputStyle={{fontFamily:'var(--font-mono)'}} />
+          </div>
+          <div className="sec col">
+            <h4>Quantity stepper</h4>
+            <div className="row"><QuantityStepper value={q} min={1} onChange={setQ} /> <span style={{color:'var(--text-secondary)',fontSize:14}}>เค้กส้มยูซุ × {q}</span></div>
+            <div className="row"><QuantityStepper value={q} min={1} onChange={setQ} size="lg" /></div>
+            <h4 style={{marginTop:8}}>Switches</h4>
+            <Switch checked={dark} onChange={setDark} label="โหมดมืด · Dark mode" />
+            <Switch checked={sold} onChange={setSold} label="แสดงสินค้าหมด" />
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* ==========================================================================
+   POS-Bakery — Color system
+   Refined-minimal. Warm off-white canvas, raspberry accent, warm-grey neutrals.
+   Base palette → semantic aliases. Dark theme overrides under [data-theme=dark].
+   ========================================================================== */
+
+:root {
+  /* ---- Brand: raspberry ------------------------------------------------ */
+  --rasp-50:  #FDECF2;
+  --rasp-100: #FBD6E3;
+  --rasp-200: #F4A9C4;
+  --rasp-300: #EC7BA4;
+  --rasp-400: #E65C8E;
+  --rasp-500: #E0457B;  /* primary */
+  --rasp-600: #C9356B;
+  --rasp-700: #A82959;
+  --rasp-800: #832046;
+  --rasp-900: #5E1733;
+
+  /* ---- Warm neutrals (slightly rosy grey) ------------------------------ */
+  --neutral-0:   #FFFFFF;
+  --neutral-25:  #FBF8F6;  /* app canvas */
+  --neutral-50:  #F6F1EE;
+  --neutral-100: #EFE8E3;
+  --neutral-200: #E4DAD3;
+  --neutral-300: #D2C5BC;
+  --neutral-400: #B3A49B;
+  --neutral-500: #8C7E76;
+  --neutral-600: #6B5F58;
+  --neutral-700: #4E443F;
+  --neutral-800: #322B27;
+  --neutral-900: #1F1A17;
+
+  /* ---- Supporting accents --------------------------------------------- */
+  --caramel-500: #C8612E;  /* warm secondary, bakery */
+  --caramel-50:  #F8EBE1;
+
+  /* ---- Semantic hues --------------------------------------------------- */
+  --green-50:  #E6F4EC;
+  --green-500: #2E9E6B;   /* cash / paid / success */
+  --green-600: #248055;
+  --amber-50:  #FBF0DE;
+  --amber-500: #DE9026;   /* warning */
+  --amber-600: #B9741A;
+  --red-50:    #FBE9E7;
+  --red-500:   #D84B3E;   /* danger / void bill */
+  --red-600:   #B83A2F;
+  --blue-50:   #E7F0F9;
+  --blue-500:  #3B7FC4;   /* transfer / QR / info */
+  --blue-600:  #2E68A4;
+
+  /* ====================================================================== */
+  /*  SEMANTIC ALIASES — reference these in product UI                      */
+  /* ====================================================================== */
+
+  /* Surfaces */
+  --surface-canvas:  var(--neutral-25);
+  --surface-card:    var(--neutral-0);
+  --surface-sunken:  var(--neutral-50);
+  --surface-raised:  var(--neutral-0);
+  --surface-inverse: var(--neutral-900);
+  --surface-overlay: rgba(31, 26, 23, 0.45);
+
+  /* Text */
+  --text-primary:    var(--neutral-900);
+  --text-secondary:  var(--neutral-600);
+  --text-tertiary:   var(--neutral-500);
+  --text-disabled:   var(--neutral-400);
+  --text-inverse:    var(--neutral-0);
+  --text-brand:      var(--rasp-600);
+  --text-on-brand:   #FFFFFF;
+
+  /* Borders */
+  --border-subtle:   var(--neutral-100);
+  --border-default:  var(--neutral-200);
+  --border-strong:   var(--neutral-300);
+  --border-brand:    var(--rasp-500);
+  --border-focus:    var(--rasp-500);
+
+  /* Brand / primary action */
+  --brand:           var(--rasp-500);
+  --brand-hover:     var(--rasp-600);
+  --brand-active:    var(--rasp-700);
+  --brand-subtle:    var(--rasp-50);
+  --brand-subtle-hover: var(--rasp-100);
+
+  /* Semantic intents */
+  --success:         var(--green-500);
+  --success-hover:   var(--green-600);
+  --success-subtle:  var(--green-50);
+  --warning:         var(--amber-500);
+  --warning-hover:   var(--amber-600);
+  --warning-subtle:  var(--amber-50);
+  --danger:          var(--red-500);
+  --danger-hover:    var(--red-600);
+  --danger-subtle:   var(--red-50);
+  --info:            var(--blue-500);
+  --info-hover:      var(--blue-600);
+  --info-subtle:     var(--blue-50);
+
+  /* Payment channel cues */
+  --pay-cash:        var(--green-500);
+  --pay-transfer:    var(--blue-500);
+
+  /* Focus ring */
+  --ring: 0 0 0 3px var(--rasp-200);
+}
+
+/* ====================================================================== */
+/*  DARK THEME                                                            */
+/* ====================================================================== */
+[data-theme="dark"] {
+  --surface-canvas:  #16110F;
+  --surface-card:    #211B18;
+  --surface-sunken:  #1A1512;
+  --surface-raised:  #2A2320;
+  --surface-inverse: var(--neutral-50);
+  --surface-overlay: rgba(0, 0, 0, 0.6);
+
+  --text-primary:    #F6EFEA;
+  --text-secondary:  #C0B2A9;
+  --text-tertiary:   #968880;
+  --text-disabled:   #6B5F58;
+  --text-inverse:    var(--neutral-900);
+  --text-brand:      var(--rasp-300);
+  --text-on-brand:   #FFFFFF;
+
+  --border-subtle:   #2E2723;
+  --border-default:  #3A322D;
+  --border-strong:   #4E443F;
+  --border-brand:    var(--rasp-400);
+  --border-focus:    var(--rasp-400);
+
+  --brand:           var(--rasp-500);
+  --brand-hover:     var(--rasp-400);
+  --brand-active:    var(--rasp-300);
+  --brand-subtle:    rgba(224, 69, 123, 0.16);
+  --brand-subtle-hover: rgba(224, 69, 123, 0.26);
+
+  --success-subtle:  rgba(46, 158, 107, 0.18);
+  --warning-subtle:  rgba(222, 144, 38, 0.18);
+  --danger-subtle:   rgba(216, 75, 62, 0.18);
+  --info-subtle:     rgba(59, 127, 196, 0.18);
+
+  --ring: 0 0 0 3px rgba(224, 69, 123, 0.38);
+}

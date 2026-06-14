@@ -1,0 +1,26 @@
+<!-- @dsCard group="Type" viewport="700x150" name="Figures · IBM Plex Mono" subtitle="Tabular numerals for prices, totals & change" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 22px 24px; background: var(--surface-card); font-family: var(--font-sans); color: var(--text-primary); }
+  .rows { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; max-width: 380px; }
+  .rows .k { color: var(--text-secondary); font-size: 14px; }
+  .rows .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; font-size: 15px; }
+  .total { border-top: 1.5px solid var(--border-strong); margin-top: 6px; padding-top: 8px; }
+  .total .k { font-weight: 600; color: var(--text-primary); font-size: 16px; }
+  .total .v { font-size: 22px; font-weight: 600; color: var(--text-brand); }
+  .note { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); margin-top: 14px; }
+</style>
+</head>
+<body>
+  <div class="rows">
+    <div class="k">รวม Subtotal</div><div class="v">฿ 245.00</div>
+    <div class="k">รับเงิน Tendered</div><div class="v">฿ 500.00</div>
+    <div class="total k">เงินทอน Change</div><div class="total v">฿ 255.00</div>
+  </div>
+  <div class="note">tabular-nums · lining · 0123456789 align in columns</div>
+</body>
+</html>

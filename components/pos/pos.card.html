@@ -1,0 +1,63 @@
+<!-- @dsCard group="Components" viewport="700x420" name="POS — Tiles, Cart, Payment" subtitle="Product tiles, cart lines, category pills, payment & keypad" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  body { margin: 0; padding: 22px 24px; background: var(--surface-canvas); font-family: var(--font-sans); }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: start; }
+  h4 { font: var(--overline); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin: 0 0 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pills { display: flex; gap: 8px; margin-bottom: 16px; }
+  .cart { background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 4px 12px; box-shadow: var(--shadow-xs); }
+  .pays { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js"></script>
+  <script type="text/babel">
+    const { ProductTile, CartLine, CategoryPill, PaymentOption, Keypad } = window.POSBakeryDesignSystem_63c9c4;
+    function Demo() {
+      const [pay, setPay] = React.useState('cash');
+      const [q1, setQ1] = React.useState(2);
+      const [q2, setQ2] = React.useState(1);
+      return (
+        <div className="grid">
+          <div>
+            <h4>Category pills</h4>
+            <div className="pills">
+              <CategoryPill label="ทั้งหมด" count={24} active />
+              <CategoryPill label="เค้ก" count={8} />
+              <CategoryPill label="คุกกี้" count={6} />
+            </div>
+            <h4>Product tiles</h4>
+            <div className="tiles">
+              <ProductTile name="เค้กส้มยูซุ" nameEn="Yuzu Cake" price={85} badge="ขายดี" qtyInCart={2} tintIndex={0} />
+              <ProductTile name="ครัวซองต์" nameEn="Croissant" price={55} tintIndex={1} />
+              <ProductTile name="มาการอง" nameEn="Macaron" price={45} soldOut tintIndex={2} />
+            </div>
+          </div>
+          <div>
+            <h4>Cart lines</h4>
+            <div className="cart">
+              <CartLine name="เค้กส้มยูซุ" price={85} qty={q1} onQty={setQ1} />
+              <CartLine name="ครัวซองต์" price={55} qty={q2} onQty={setQ2} />
+            </div>
+            <h4 style={{marginTop:18}}>Payment options</h4>
+            <div className="pays">
+              <PaymentOption method="cash" title="เงินสด" subtitle="Cash" selected={pay==='cash'} onClick={()=>setPay('cash')} />
+              <PaymentOption method="transfer" title="โอน / QR" subtitle="PromptPay" selected={pay==='transfer'} onClick={()=>setPay('transfer')} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

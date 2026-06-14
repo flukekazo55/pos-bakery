@@ -1,0 +1,39 @@
+<!-- @dsCard group="Colors" viewport="700x160" name="Surfaces & text" subtitle="Semantic surface and text aliases — light & dark" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 20px; background: var(--surface-canvas); font-family: var(--font-sans); display: flex; gap: 16px; }
+  .panel { flex: 1; border-radius: var(--radius-lg); padding: 16px; border: 1px solid var(--border-default); }
+  .panel.dark { border-color: var(--border-default); }
+  .card { background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-sm); }
+  .t1 { color: var(--text-primary); font-weight: 600; font-size: 15px; }
+  .t2 { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+  .t3 { color: var(--text-tertiary); font-size: 12px; margin-top: 2px; }
+  .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--radius-pill); background: var(--brand-subtle); color: var(--text-brand); font-size: 11px; font-weight: 600; margin-top: 8px; }
+  .cap { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 8px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="panel" style="background:var(--surface-sunken)">
+    <div class="cap">Light · canvas → card</div>
+    <div class="card">
+      <div class="t1">เค้กส้มยูซุ · Yuzu Cake</div>
+      <div class="t2">Secondary supporting copy</div>
+      <div class="t3">Tertiary / meta · ฿85</div>
+      <span class="tag">ขายดี · Bestseller</span>
+    </div>
+  </div>
+  <div class="panel dark" data-theme="dark" style="background:var(--surface-canvas)">
+    <div class="cap">Dark · canvas → card</div>
+    <div class="card">
+      <div class="t1">เค้กส้มยูซุ · Yuzu Cake</div>
+      <div class="t2">Secondary supporting copy</div>
+      <div class="t3">Tertiary / meta · ฿85</div>
+      <span class="tag">ขายดี · Bestseller</span>
+    </div>
+  </div>
+</body>
+</html>
